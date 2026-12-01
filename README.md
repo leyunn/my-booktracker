@@ -1,73 +1,64 @@
-## My booktracker
+# My Booktracker
 
-A book tracking application build with *react, express,  mongodb and Google book API*. User have access to an entire library that offers book searching, bookshelf management and reading progress tracking.
+A full-stack reading tracker built on the Google Books API. You can search books, organize them on shelves, and track your reading progress, notes and reviews.
 
-- #### Demo Video: https://www.youtube.com/watch?v=busUHFWhIAw&t=156s 
+**Demo:** [YouTube walkthrough](https://www.youtube.com/watch?v=busUHFWhIAw&t=156s)
 
-- #### Features
+## Features
 
-  - **Without Google login**: User can search books based on keywords and see the details of the books such as title, author, description...etc.
-  - **With Google login**: 
-    - User have access to their own personal library that includes 4 default bookshelves: *Favorites, Reading now, To read, and Have read*, and a big "*home book*" spot at the top of the home page.
-    - **Bookshelf**: user can add/move/remove book from any bookshelf.
-    - **Books in any bookshelf**: user can add notes, write review or rate the book from 1 to 5.
-    - **Home book**: once you set a book to be your homebook, you have access to a progress tracking slider and a textfield to let you write your thought on the book after today's reading.
+- Search the Google Books catalog and view book details, with no sign-in required
+- Sign in with Google to manage four shelves: Favorites, Reading now, To read, Have read
+- Add notes, write reviews and rate any book on your shelves (1–5)
+- Pin a "home book" to track page progress and log thoughts after each reading session
 
-- #### Stack
+## Tech Stack
 
-  **Frontend**: react, redux,  javascripts, antd, material-ui, react-router-dom, react-rating, draft-js, react-draft-wysiwyg, data-fans
+| Layer    | Technology                                  |
+| -------- | ------------------------------------------- |
+| Frontend | React, Redux, React Router, Ant Design, MUI |
+| Backend  | Node.js, Express                            |
+| Database | MongoDB (Mongoose)                          |
+| External | Google Books API, Google OAuth              |
 
-  **Backend**: nodeJS, express
+## Getting Started
 
-  **Database**: mongoDB
+### Prerequisites
 
-  **API**: Google books API
+- Node.js 15+
+- A MongoDB connection string (local or MongoDB Atlas)
 
-  
+### Environment
 
-- #### Installation (Update: Add Dockerfile)
+Create `app/.env`:
 
-  Clone Repo
+| Variable    | Description               | Default |
+| ----------- | ------------------------- | ------- |
+| `MONGO_URL` | MongoDB connection string | —       |
+| `PORT`      | Server port               | `8080`  |
 
-  ```
-  git clone https://github.com/leyunn/dockerized_mybooktracker_react.git
-  ```
-  
-  Create env file for Mongo db connection
-  
-  ```
-  cd app 
-  // at my-booktracker
-  touch .env
-  open .env
-  write “MONGO_URL=...(your mongo db database link)”
-  ```
-  
-  Install with docker 
-  
-  ```
-  docker build -t "booktracker_react" .
-  docker-compose -f docker-compose.dev.yml up
-  ```
-  
-  Alternatively, you can install manually,
-  
-  ```
-  cd app
-  npm install
-  cd frontend
-  npm install
-  ```
-  
-  Start 
-  
-  ```
-  // backend
-  npm start
-  //frontend
-  cd frontend
-  npm start
-  ```
-  
-  
-  
+### Install and run
+
+```bash
+git clone https://github.com/leyunn/my-booktracker.git
+cd my-booktracker/app
+npm install
+npm install --prefix frontend
+npm run build --prefix frontend
+npm start
+```
+
+The Express server serves both the API and the built frontend at `http://localhost:8080`.
+
+> The Google OAuth client ID is currently hardcoded in `frontend/src/components/SignInForm.js`. Replace it with your own client ID, and add `http://localhost:8080` as an authorized origin.
+
+## Project Structure
+
+```
+app/
+├── index.js        # Express server entry
+├── mongo.js        # MongoDB connection
+├── routes/
+│   ├── api.js      # Google Books API proxy (/api)
+│   └── db.js       # User data: notes, reviews, progress (/db)
+└── frontend/       # React app (Create React App)
+```
