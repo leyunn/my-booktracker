@@ -1,6 +1,6 @@
 import { useGoogleLogin } from '@react-oauth/google';
 
-export const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID;
+export const GOOGLE_CLIENT_ID = import.meta.env.REACT_APP_GOOGLE_CLIENT_ID;
 
 if (!GOOGLE_CLIENT_ID) {
   console.error('REACT_APP_GOOGLE_CLIENT_ID is not set; Google login will not work.');

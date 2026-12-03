@@ -16,6 +16,7 @@ import {message} from 'antd';
 import useDB from '../hooks/useDB';
 import Revieweditor from './Revieweditor';
 import draftToHtml from 'draftjs-to-html';
+import DOMPurify from 'dompurify';
 import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
 
 const NotesBox = ()=>{
@@ -185,7 +186,7 @@ const NotesBox = ()=>{
                 <div style={{width:"40vw", height:"100%", marginTop:"10px", overflowY:"scroll"}}>
                 {(review!=="")?
                 <div id="review_view" style={{ height:"100%", fontSize:"15px", textAlign:"left"}} >
-                  <div dangerouslySetInnerHTML={{__html: viewerState}} style={{wordWrap:"break-word"}} ></div>
+                  <div dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(viewerState)}} style={{wordWrap:"break-word"}} ></div>
                   <Button onClick={()=>dispatch(reopen())} id="review_edit_button" color="primary" style={{zIndex:1.1,fontSize:"13px", position:"absolute", top:"84%", left:"20%"}} variant="contained" startIcon={<EditIcon color="secondary" />} >Edit</Button>
                 </div>:
                 <div>

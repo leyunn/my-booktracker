@@ -15,7 +15,7 @@ A full-stack reading tracker built on the Google Books API. You can search books
 
 | Layer    | Technology                                  |
 | -------- | ------------------------------------------- |
-| Frontend | React, Redux, React Router, Ant Design, MUI |
+| Frontend | React, Redux, React Router, Ant Design, MUI, Vite |
 | Backend  | Node.js, Express                            |
 | Database | MongoDB (Mongoose)                          |
 | External | Google Books API, Google OAuth              |
@@ -57,18 +57,20 @@ git clone https://github.com/leyunn/my-booktracker.git
 cd my-booktracker/app
 npm install
 npm install --prefix frontend
-REACT_APP_GOOGLE_CLIENT_ID=<your-client-id> NODE_OPTIONS=--openssl-legacy-provider npm run build --prefix frontend
+REACT_APP_GOOGLE_CLIENT_ID=<your-client-id> npm run build --prefix frontend
 npm start
 ```
 
 The app runs at `http://localhost:8080`.
+
+For frontend development with hot reload, run `npm start` (API on 8080) and, in another terminal, `npm start --prefix frontend` (Vite on 3000, proxying `/api` and `/db` to 8080).
 
 ### Tests
 
 ```bash
 cd app
 npm test
-CI=true NODE_OPTIONS=--openssl-legacy-provider npm test --prefix frontend -- --watchAll=false
+npm test --prefix frontend
 ```
 
 End-to-end tests run the real server and a production build in Chrome, against an in-memory MongoDB and a fake Google (no network or Google account needed):
@@ -92,5 +94,5 @@ app/
 │   ├── api.js      # Google Books API proxy (/api)
 │   └── db.js       # User data: notes, reviews, progress (/db)
 ├── test/           # Backend tests
-└── frontend/       # React app (Create React App)
+└── frontend/       # React app (Vite)
 ```

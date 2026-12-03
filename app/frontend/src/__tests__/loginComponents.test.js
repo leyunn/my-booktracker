@@ -5,10 +5,9 @@ import SignInForm from '../components/SignInForm';
 import ConfirmBox from '../components/ComfirmBox';
 import { lopen, sopen, copen, login } from '../actions';
 
-const mockGoogleLogin = jest.fn();
-const mockGoogleLogout = jest.fn();
-// Plain wrappers: CRA's resetMocks would clear jest.fn implementations in the factory.
-jest.mock('@react-oauth/google', () => ({
+const mockGoogleLogin = vi.fn();
+const mockGoogleLogout = vi.fn();
+vi.mock('@react-oauth/google', () => ({
   useGoogleLogin: () => () => mockGoogleLogin(),
   googleLogout: () => mockGoogleLogout(),
 }));

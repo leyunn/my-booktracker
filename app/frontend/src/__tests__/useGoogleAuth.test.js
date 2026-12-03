@@ -1,11 +1,10 @@
 import useGoogleAuth from '../hooks/useGoogleAuth';
 
-// Plain function: CRA's resetMocks would clear a jest.fn implementation.
-jest.mock('@react-oauth/google', () => ({ useGoogleLogin: (config) => config }));
+vi.mock('@react-oauth/google', () => ({ useGoogleLogin: (config) => config }));
 
 const setup = (scope) => {
-  const onSuccess = jest.fn();
-  const onFailure = jest.fn();
+  const onSuccess = vi.fn();
+  const onFailure = vi.fn();
   const config = useGoogleAuth({ onSuccess, onFailure, scope });
   return { config, onSuccess, onFailure };
 };
@@ -19,7 +18,7 @@ test('requests profile scopes plus any extra scope', () => {
 });
 
 test('maps token and profile to the legacy response shape', async () => {
-  global.fetch = jest.fn().mockResolvedValue({
+  global.fetch = vi.fn().mockResolvedValue({
     ok: true,
     json: async () => ({ name: 'Ann', email: 'ann@example.com', picture: 'pic.png' }),
   });
@@ -38,7 +37,7 @@ test('maps token and profile to the legacy response shape', async () => {
 });
 
 test('reports failure when the profile request fails', async () => {
-  global.fetch = jest.fn().mockResolvedValue({ ok: false });
+  global.fetch = vi.fn().mockResolvedValue({ ok: false });
   const { config, onSuccess, onFailure } = setup();
   await config.onSuccess({ access_token: 'tok' });
   expect(onSuccess).not.toHaveBeenCalled();
