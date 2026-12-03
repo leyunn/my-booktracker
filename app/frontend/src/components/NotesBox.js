@@ -15,9 +15,8 @@ import {nbclose, ssopen, copen, rnopen, sethomebook, savedbinfo, saverating, reo
 import {message} from 'antd';
 import useDB from '../hooks/useDB';
 import Revieweditor from './Revieweditor';
-import draftToHtml from 'draftjs-to-html';
 import DOMPurify from 'dompurify';
-import "react-draft-wysiwyg/dist/react-draft-wysiwyg.css";
+import { reviewToHtml } from '../lib/reviewFormat';
 
 const NotesBox = ()=>{
 
@@ -111,7 +110,7 @@ const NotesBox = ()=>{
 
     useEffect(() => {
       if(review!==""){
-        setviewerState(draftToHtml(JSON.parse(review)))
+        setviewerState(reviewToHtml(review))
       }
     }, [review])
 

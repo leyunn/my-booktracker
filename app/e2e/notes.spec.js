@@ -23,14 +23,44 @@ test('rate a book and write a review', async ({ page, request }) => {
   await stars.nth(3).click();
 
   await box.getByRole('button', { name: 'Write your Review' }).click();
-  const editor = page.locator('[contenteditable="true"]').last();
+  const reviewDialog = page.getByRole('dialog').filter({ hasText: 'Review Editor' });
+  const editor = reviewDialog.getByLabel('Review');
   await editor.click();
-  await page.keyboard.type('A desert planet epic.');
-  await page.getByRole('dialog').last().getByRole('button', { name: 'Save' }).first().click();
+  await reviewDialog.getByRole('button', { name: 'Bold' }).click();
+  await page.keyboard.type('Epic');
+  await reviewDialog.getByRole('button', { name: 'Bold' }).click();
+  await page.keyboard.type(' desert planet.');
+  await expect(reviewDialog.getByText('19 / 2000')).toBeVisible();
+  await reviewDialog.getByRole('button', { name: 'Save' }).click();
+  await reviewDialog.getByTitle('close').click();
 
+  await expect(box.locator('#review_view strong')).toHaveText('Epic');
   const ann = api(request, 'token-ann');
   await expect.poll(async () => (await ann.get('/db/books/dune1')).body?.rating).toBe(4);
-  await expect.poll(async () => (await ann.get('/db/books/dune1')).body?.review || '').toContain('A desert planet epic.');
+  await expect.poll(async () => (await ann.get('/db/books/dune1')).body?.review)
+    .toBe('<p><strong>Epic</strong> desert planet.</p>');
+});
+
+test('reviews saved by the old editor still display and can be edited', async ({ page, request }) => {
+  const legacy = JSON.stringify({
+    blocks: [{ key: 'a', text: 'Old draft review', type: 'unstyled', depth: 0, inlineStyleRanges: [], entityRanges: [], data: {} }],
+    entityMap: {},
+  });
+  await request.put('/db/books/dune1/review', { headers: { Authorization: 'Bearer token-ann' }, data: { review: legacy } });
+  const box = await setup(page);
+  await expect(box.locator('#review_view > div').first()).toHaveText('Old draft review');
+
+  await box.getByRole('button', { name: 'Edit' }).click();
+  const reviewDialog = page.getByRole('dialog').filter({ hasText: 'Review Editor' });
+  await expect(reviewDialog.getByLabel('Review')).toHaveText('Old draft review');
+  await reviewDialog.getByLabel('Review').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(', updated');
+  await reviewDialog.getByRole('button', { name: 'Save' }).click();
+
+  const ann = api(request, 'token-ann');
+  await expect.poll(async () => (await ann.get('/db/books/dune1')).body?.review)
+    .toBe('<p>Old draft review, updated</p>');
 });
 
 test('add a note from the notes dialog', async ({ page, request }) => {

@@ -5,3 +5,11 @@ body {
 .root{
   background-color: aqua;
 }
+
+.review-editor {
+  min-height: 520px;
+  outline: none;
+  padding: 8px 2px;
+  font-size: 15px;
+}
+.review-editor p { margin: 0 0 8px; }
