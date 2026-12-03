@@ -1,5 +1,5 @@
 import PopupState, { bindTrigger, bindMenu } from 'material-ui-popup-state';
-import {Button, Menu, MenuItem} from '@material-ui/core'
+import {Button, Menu, MenuItem} from '@mui/material'
 import {useSelector, useDispatch} from 'react-redux';
 import {copen, sbopen } from '../actions';
 import SettingBox from './SettingBox';

@@ -1,14 +1,14 @@
 import './App.css';
-import {Tabs, Tab, AppBar, Input, Button} from '@material-ui/core';
-import { Switch, Route, Link, BrowserRouter} from "react-router-dom";
+import {Tabs, Tab, AppBar, Input, Button} from '@mui/material';
+import { Routes, Route, Link, useLocation } from "react-router-dom";
 import {useState, useEffect, useRef, useCallback} from 'react'
 import Home from './pages/Home';
 import Mybooks from './pages/Mybooks';
 import Search from './pages/Search';
 import icon from './images/bookTracker_logo.png'
 import ColorTheme from './ColorTheme';
-import { ThemeProvider } from '@material-ui/styles';
-import SearchIcon from '@material-ui/icons/Search';
+import { ThemeProvider } from '@mui/material/styles';
+import SearchIcon from '@mui/icons-material/Search';
 import useWindowSize from './hooks/useWindowSize';
 import MenuPopupState from './components/MenuPopupState';
 import LogInForm from './components/LogInForm';
@@ -32,6 +32,7 @@ function App() {
   const [start, setstart] = useState(false);
   //tabs
   const allTabs = ['/','/Home', '/MyBooks'];
+  const location = useLocation();
   useEffect(() => {
     if(start) return;
     dispatch(setTab(allTabs.findIndex(n=>n===window.location.pathname)))
@@ -102,14 +103,9 @@ function App() {
 
   return (
     <ThemeProvider theme={ColorTheme}>
-    <BrowserRouter>
       <div className="App" style={{backgroundColor:(tab===0)? "#37474F":"", overflowY:"hidden"}}>
-        <Route
-          path="/"
-          render={({ location }) => (
-            <>
               <AppBar className="bar" position="fixed" style={{backgroundColor:"white",color:"black"}}>
-              <Tabs value={allTabs[tab]} indicator="true" indicatorColor="primary" onChange={(a)=>{
+              <Tabs value={allTabs[tab]} indicatorColor="primary" onChange={(a)=>{
                 if(a.target===searchRef.current) dispatch(setsearchInput(a.target.value))
               }} >
               <img onClick={()=>dispatch(aopen())} alt="logo" className="icon" src={icon} style={{height:"22px", width:"30px", marginTop:"12px"}} />
@@ -143,16 +139,12 @@ function App() {
                 
               </Tabs>
               </AppBar><LogInForm /><SignInForm /><SearchResult /><SelectShelfBox /><Book /><NotesBox/><ConfirmBox /><ReadnowBox/><Noteeditor/>
-              <Switch>
-                <Route path={allTabs[1]} render={() => <Home /> } />
-                <Route path={allTabs[2]} render={() => <Mybooks />}/>
-                <Route path={allTabs[0]} render={() => <Search  />} />
-              </Switch>
-            </>
-          )}
-        />
+              <Routes>
+                <Route path={allTabs[1]} element={<Home />} />
+                <Route path={allTabs[2]} element={<Mybooks />} />
+                <Route path="*" element={<Search />} />
+              </Routes>
       </div>
-    </BrowserRouter>
     </ThemeProvider>
   );
 }

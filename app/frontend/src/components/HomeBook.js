@@ -1,5 +1,5 @@
-import {TextField, Box, List, ListItem, Divider, Grid, Slider, Input, CircularProgress} from '@material-ui/core'
-import CheckIcon from '@material-ui/icons/Check';
+import {TextField, Box, List, ListItem, Divider, Slider, Input, CircularProgress} from '@mui/material'
+import CheckIcon from '@mui/icons-material/Check';
 import Bookshelf from './Bookshelf';
 import { useState, useEffect } from 'react';
 import {useSelector, useDispatch, useStore} from 'react-redux';
@@ -158,15 +158,15 @@ const HomeBook = ()=>{
             <p style={{fontSize:"30px", marginBottom:"5px"}} >{(book.volumeInfo.title)? book.volumeInfo.title.slice(0,21):""}</p>
             <p style={{fontSize:"14px", color:"darkgray"}}>{(book.volumeInfo.authors)? book.volumeInfo.authors[0]:""}</p>
             <div style={{paddingTop:"15px", paddingBottom:"20px", width:"650px"}} >
-            <Grid container spacing={2} alignItems="center">
-                <Grid item xs>
+            <div style={{display:"flex", alignItems:"center", gap:"16px"}}>
+                <div style={{flex:1}}>
                     <Slider style={{width:"550px"}} min={0} max={maxvalue} value={typeof value === 'number' ? value : 0} onChange={handleSliderChange}/>
-                </Grid>
-                <Grid item>
+                </div>
+                <div>
                     <Input style={{width:"50px"}} value={value} margin="dense" onChange={handleInputChange} onBlur={handleBlur} inputProps={{step: 10,min: 0,max: maxvalue,type: 'number'}} />
                     <span style={{color:"darkgray"}}>{(book.volumeInfo && book.volumeInfo.pageCount)?"page":"%"}</span>
-                </Grid>
-            </Grid>
+                </div>
+            </div>
             </div>
             <div> <List component="nav" style={{height:"140px", overflowY:"scroll"}}>
                     {(notes.length!==0)? notes.map((n,i)=>(

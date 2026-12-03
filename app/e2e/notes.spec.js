@@ -32,7 +32,7 @@ test('rate a book and write a review', async ({ page, request }) => {
   await page.keyboard.type(' desert planet.');
   await expect(reviewDialog.getByText('19 / 2000')).toBeVisible();
   await reviewDialog.getByRole('button', { name: 'Save' }).click();
-  await reviewDialog.getByTitle('close').click();
+  await reviewDialog.getByRole('button', { name: 'close' }).click();
 
   await expect(box.locator('#review_view strong')).toHaveText('Epic');
   const ann = api(request, 'token-ann');
@@ -68,7 +68,7 @@ test('add a note from the notes dialog', async ({ page, request }) => {
   await box.getByRole('button', { name: 'add note' }).click();
   const editor = page.getByRole('dialog').last();
   await editor.locator('textarea').first().fill('Chapter one notes');
-  await editor.getByTitle('save').click();
+  await editor.getByRole('button', { name: 'save' }).click();
   await expect(box.getByText('Chapter one notes')).toBeVisible();
 
   const ann = api(request, 'token-ann');
@@ -81,7 +81,7 @@ test('move a book to another shelf', async ({ page }) => {
   await box.locator('button[aria-haspopup="true"]').click();
   await page.getByText('Move this to other shelf').click();
   const picker = page.getByRole('dialog').filter({ hasText: 'Choose a bookshelf:' });
-  await picker.getByRole('button').first().click();
+  await picker.getByRole('combobox').click();
   await page.getByRole('option', { name: 'Have read' }).click();
   await picker.getByRole('button', { name: 'Move', exact: true }).click();
   await expect(page.getByText('The book have been moved.')).toBeVisible();

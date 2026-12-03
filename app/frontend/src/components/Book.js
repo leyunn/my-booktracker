@@ -1,7 +1,7 @@
 
 import DOMPurify from 'dompurify';
-import AddIcon from '@material-ui/icons/Add';
-import {Dialog, Button, DialogContent, Link, DialogActions, CircularProgress} from '@material-ui/core';
+import AddIcon from '@mui/icons-material/Add';
+import {Dialog, Button, DialogContent, Link, DialogActions, CircularProgress} from '@mui/material';
 import { useEffect, useState } from 'react';
 import {message} from 'antd';
 import useApi from '../hooks/useApi';

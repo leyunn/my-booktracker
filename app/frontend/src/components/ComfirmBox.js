@@ -1,11 +1,11 @@
-import Button from '@material-ui/core/Button';
-import Dialog from '@material-ui/core/Dialog';
-import DialogActions from '@material-ui/core/DialogActions';
-import DialogTitle from '@material-ui/core/DialogTitle';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogTitle from '@mui/material/DialogTitle';
 import {useSelector, useDispatch} from 'react-redux';
 import {cclose,  setTab, deletebook, deleteDefaultBook, nbclose, sethomebook, savereview, reclose, deletenote, neclose, cleardata, sbclose, logout} from '../actions';
 import {message} from 'antd';
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import useApi from '../hooks/useApi';
 import useDB from '../hooks/useDB';
 import { googleLogout } from '@react-oauth/google';
@@ -18,7 +18,7 @@ export default function ConfirmBox() {
   const currentbook = useSelector(state => state.currentBook)
   const noteEditorModal = useSelector(state => state.noteeditorModal)
   const userData = useSelector(state => state.userData)
-  let history = useHistory();
+  const navigate = useNavigate();
   const {deletereviewDB, cleardataDB} = useDB();
 
   const remove = async ()=>{
@@ -60,7 +60,7 @@ export default function ConfirmBox() {
 
   const handlelogout = ()=>{
     dispatch(logout())
-    history.push('/');
+    navigate('/');
     dispatch(setTab(0));
     localStorage.removeItem("user")
     message.success({content: "You have logged out.", style:{marginTop:"90vh"}})

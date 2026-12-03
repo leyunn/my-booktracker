@@ -1,7 +1,7 @@
 import ColorTheme from '../ColorTheme';
-import { ThemeProvider } from '@material-ui/styles';
-import {DialogTitle, Dialog, Button,  DialogContent, CircularProgress, TextField, FormControl} from '@material-ui/core';
-import Alert from '@material-ui/lab/Alert';
+import { ThemeProvider } from '@mui/material/styles';
+import {DialogTitle, Dialog, Button,  DialogContent, CircularProgress, TextField, FormControl} from '@mui/material';
+import Alert from '@mui/material/Alert';
 import {Result} from 'antd';
 import { useState } from 'react';
 import useGoogleAuth from '../hooks/useGoogleAuth';

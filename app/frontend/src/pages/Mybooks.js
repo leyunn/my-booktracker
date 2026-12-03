@@ -1,6 +1,5 @@
 import '../App.css';
-import {Paper, Button, CssBaseline} from '@material-ui/core';
-import { makeStyles } from '@material-ui/core';
+import {Paper, Button, CssBaseline, Box} from '@mui/material';
 // import { Button } from 'antd';
 import { useState } from 'react';
 import Bookdrawer from '../components/Bookdrawer';
@@ -8,20 +7,18 @@ import BookshelfPage from '../components/BookshelfPage';
 import {useSelector, useDispatch} from 'react-redux';
 import {lopen, sopen } from '../actions';
 
-const useStyles = makeStyles((theme) => ({content: {flexGrow: 1,padding: theme.spacing(3),},}));
 
 const Mybooks = () =>{
     const dispatch = useDispatch()
     const logIn = useSelector(state => state.logIn)
-    const classes = useStyles();
     return((logIn)?
        <div className="page">
             <div style={{display:"flex"}} >
                 <CssBaseline />
                 <Bookdrawer />
-                <main className={classes.content}>
+                <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
                     <BookshelfPage />
-                </main>
+                </Box>
             </div>
        </div>
        :

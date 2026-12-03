@@ -1,12 +1,12 @@
 import ColorTheme from '../ColorTheme';
-import { ThemeProvider } from '@material-ui/styles';
-import {DialogTitle, Dialog, Button, CircularProgress, LinearProgress, DialogContent, FormControlLabel, Checkbox} from '@material-ui/core';
+import { ThemeProvider } from '@mui/material/styles';
+import {DialogTitle, Dialog, Button, CircularProgress, LinearProgress, DialogContent, FormControlLabel, Checkbox} from '@mui/material';
 import useGoogleAuth from '../hooks/useGoogleAuth';
 import { setAuthToken } from '../lib/apiClient';
 import { visibleShelves } from '../reducers/bookShelves';
 import { useState} from 'react';
 import {Result, message} from 'antd';
-import Alert from '@material-ui/lab/Alert';
+import Alert from '@mui/material/Alert';
 import useDB from '../hooks/useDB';
 import useApi from '../hooks/useApi';
 import {useSelector, useDispatch} from 'react-redux';
