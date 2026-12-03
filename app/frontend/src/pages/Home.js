@@ -1,5 +1,5 @@
 import '../App.css';
-import {Paper, Button, Tooltip, CircularProgress} from '@material-ui/core';
+import {Paper, Button, Tooltip, CircularProgress} from '@mui/material';
 import { useState, useEffect } from 'react';
 import Booklist from '../components/Booklist';
 import HomeBook from '../components/HomeBook';
@@ -105,7 +105,7 @@ const Home = () =>{
                     </Tooltip>
                    <img src={homebookImage} className="hover" onClick={(homebook.id)? showNotes:()=>{} } style={{height:"464px",width:"300px",}} />
                    </>:
-                //    <Skeleton variant="rect" width={300} height={464} />
+                //    <Skeleton variant="rectangular" width={300} height={464} />
                 <CircularProgress style={{left:"50%", marginTop: "70%"}} />
                    }
                </div>

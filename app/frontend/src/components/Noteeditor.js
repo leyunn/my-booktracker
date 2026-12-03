@@ -1,13 +1,10 @@
-import 'date-fns';
-import {format} from 'date-fns'
-import { Button, Dialog, DialogContent,DialogActions, IconButton, Tooltip, TextField} from '@material-ui/core';
+import {format, parseISO, isValid} from 'date-fns'
+import { Button, Dialog, DialogContent,DialogActions, IconButton, Tooltip, TextField} from '@mui/material';
 import {useSelector, useDispatch} from 'react-redux';
 import { useState,useEffect} from 'react';
 import {copen, neclose, updatenote, validatenote} from '../actions';
-import DateFnsUtils from '@date-io/date-fns';
-import { MuiPickersUtilsProvider, KeyboardDatePicker } from '@material-ui/pickers';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import CheckIcon from '@material-ui/icons/Check';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import CheckIcon from '@mui/icons-material/Check';
 
 const Noteeditor = ()=>{
     const dispatch = useDispatch()
@@ -70,17 +67,17 @@ const Noteeditor = ()=>{
         <Dialog open={modal.open} >
             <DialogActions style={{marginTop:"10px", display:'flex', justifyContent:"space-between"}}>
                 <div style={{marginLeft:"20px"}}>
-                <MuiPickersUtilsProvider utils={DateFnsUtils} >
-                <KeyboardDatePicker
-                  maxDate={today}
-                  disableToolbar
-                  variant="inline"
-                  format="yyyy/MM/dd"
+                <TextField
+                  type="date"
+                  variant="standard"
                   margin="normal"
-                  value={selectedDate}
-                  onChange={handleDateChange}
+                  value={format(selectedDate, 'yyyy-MM-dd')}
+                  onChange={(e) => {
+                    const date = parseISO(e.target.value);
+                    if (isValid(date)) handleDateChange(date);
+                  }}
+                  inputProps={{ max: format(today, 'yyyy-MM-dd'), 'aria-label': 'Note date' }}
                 />
-                </MuiPickersUtilsProvider>
                 </div>
                 <Tooltip title="save" >
                     <IconButton onClick={handleSave} style={{height:"40px", width:"40px",margin:"0px 20px 0px 10px" }} ><CheckIcon style={{height:"30px", width:"30px"}} /></IconButton>
@@ -88,7 +85,7 @@ const Noteeditor = ()=>{
                 
                 
             </DialogActions>
-            <DialogContent style={{width:"600px", height:"150px"}} >
+            <DialogContent style={{width:"600px", minHeight:"150px"}} >
             <TextField helperText=' 150 words maximum' value={notecontent} onChange={e=>{
                 // set max word
                 if(e.target.value.length<=150){

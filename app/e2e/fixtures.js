@@ -74,7 +74,7 @@ const searchAndOpen = async (page, keyword, bookId) => {
 const addToShelf = async (page, shelfName) => {
   await page.getByText('Add to bookshelf').click();
   const dialog = page.getByRole('dialog').filter({ hasText: 'Choose a bookshelf:' });
-  await dialog.getByRole('button').first().click();
+  await dialog.getByRole('combobox').click();
   await page.getByRole('option', { name: shelfName }).click();
   await dialog.getByRole('button', { name: 'Add', exact: true }).click();
   await base.expect(page.getByText('The book have been added.')).toBeVisible();

@@ -1,7 +1,7 @@
-import {Button, Dialog, DialogActions, DialogContent, DialogTitle} from '@material-ui/core';
+import {Button, Dialog, DialogActions, DialogContent, DialogTitle} from '@mui/material';
 import {useSelector, useDispatch} from 'react-redux';
 import {message} from 'antd';
-import EditIcon from '@material-ui/icons/Edit';
+import EditIcon from '@mui/icons-material/Edit';
 import {rnclose, nbclose, addbook, addDefaultBook, srclose, bclose, sethomebook, nbopen, setcurrentbook} from '../actions';
 import useApi from '../hooks/useApi';
 

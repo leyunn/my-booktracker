@@ -1,9 +1,9 @@
 import ColorTheme from '../ColorTheme';
-import { ThemeProvider } from '@material-ui/styles';
-import {Dialog, DialogContent, Link, Input, ImageList, ImageListItem} from '@material-ui/core';
+import { ThemeProvider } from '@mui/material/styles';
+import {Dialog, DialogContent, Link, Input, ImageList, ImageListItem} from '@mui/material';
 import { useState, useEffect, useRef } from 'react';
-import SearchIcon from '@material-ui/icons/Search';
-import { Alert, AlertTitle, Skeleton, Pagination } from '@material-ui/lab';
+import SearchIcon from '@mui/icons-material/Search';
+import { Alert, AlertTitle, Skeleton, Pagination } from '@mui/material';
 import useApi from '../hooks/useApi';
 import { Empty} from 'antd';
 import {useSelector, useDispatch} from 'react-redux';
@@ -97,9 +97,9 @@ const SearchResult = ()=>{
                     [0,0,0,0,0,0,0,0,0,0].map((n, i)=>(
                         <ImageListItem key={i}>
                         <div onClick={()=>{}} style={{height:"220px", paddingTop:"10px", display:'flex', flexDirection:"row"}}>
-                            <Skeleton variant="rect" width={128} height={198} style={{marginLeft:"10px"}} />
+                            <Skeleton variant="rectangular" width={128} height={198} style={{marginLeft:"10px"}} />
                             <div style={{marginLeft:"15px", width:"282px",  overflowY:"scroll", textAlign:"left"}}>
-                                <Skeleton variant="rect" height={25} width={190} style={{marginBottom:"40px"}} />
+                                <Skeleton variant="rectangular" height={25} width={190} style={{marginBottom:"40px"}} />
                                 <Skeleton variant="text" height={18} />
                                 <Skeleton variant="text" height={18} />
                                 <Skeleton variant="text" height={18} />

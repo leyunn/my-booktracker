@@ -1,6 +1,6 @@
-import {Dialog, DialogContent, TextField,DialogTitle, DialogActions, Button, Checkbox, FormControl, FormGroup, FormControlLabel} from '@material-ui/core';
+import {Dialog, DialogContent, TextField,DialogTitle, DialogActions, Button, Checkbox, FormControl, FormGroup, FormControlLabel} from '@mui/material';
 import {useSelector, useDispatch} from 'react-redux';
-import CheckIcon from '@material-ui/icons/Check';
+import CheckIcon from '@mui/icons-material/Check';
 import {copen, rename, sbclose, setremember, ssopen} from '../actions';
 
 import useDB from '../hooks/useDB';

@@ -1,19 +1,19 @@
 import React from 'react';
-import {ListItem, ListItemIcon, ListItemText, Divider,ListSubheader, List} from '@material-ui/core';
-import CheckIcon from '@material-ui/icons/Check';
-import FavoriteIcon from '@material-ui/icons/Favorite';
+import {ListItem, ListItemButton, ListItemIcon, ListItemText, Divider,ListSubheader, List} from '@mui/material';
+import CheckIcon from '@mui/icons-material/Check';
+import FavoriteIcon from '@mui/icons-material/Favorite';
 import {useSelector, useDispatch} from 'react-redux';
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {setTab, setcurrentshelf} from '../actions';
-import BookmarkBorderIcon from '@material-ui/icons/BookmarkBorder';
+import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 
 export default function Bookshelf() {
-  let history = useHistory();
+  const navigate = useNavigate();
   const dispatch = useDispatch()
   const bookshelves = useSelector(state => state.bookshelves);
   const handleClick = pos =>{
       dispatch(setcurrentshelf({shelf: bookshelves[pos], pos}))
-      history.push("/MyBooks");
+      navigate("/MyBooks");
       dispatch(setTab(2));
   }
 
@@ -40,10 +40,10 @@ export default function Bookshelf() {
           {bookshelves.map((n,i) => {
               if(n.id>9 && i < 7){
                   return(
-                    <ListItem button key={i} onClick={()=>handleClick(i)} >
+                    <ListItemButton key={i} onClick={()=>handleClick(i)} >
                       <ListItemIcon><BookmarkBorderIcon color="primary" /></ListItemIcon>
                       <ListItemText primary={n.title} />
-                    </ListItem>
+                    </ListItemButton>
                   )
               }else return <div key={i}></div>
           })}

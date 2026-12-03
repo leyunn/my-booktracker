@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import {useSelector, useDispatch} from 'react-redux';
-import {ImageList, ImageListItem, ImageListItemBar, Tooltip} from '@material-ui/core/' 
+import {ImageList, ImageListItem, ImageListItemBar, Tooltip} from '@mui/material' 
 import useApi from '../hooks/useApi';
-import {Skeleton} from '@material-ui/lab';
+import {Skeleton} from '@mui/material';
 import info_icon from '../images/info_icon.svg'
 import read_icon from '../images/read_icon.svg'
 import {message} from 'antd';
@@ -71,7 +71,7 @@ const BookshelfPage = ()=>{
                     {(stat==='loading' || !shelf.books)? 
                     [...Array(shelf.volumeCount)].map((n,i)=>(
                         <ImageListItem key={i} >
-                            <Skeleton variant="rect" height={198} width={128} ></Skeleton>
+                            <Skeleton variant="rectangular" height={198} width={128} ></Skeleton>
                         </ImageListItem>
                     )): (stat==='error')?
                         <ImageListItem>

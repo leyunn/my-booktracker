@@ -1,7 +1,7 @@
-import { Button, Dialog, DialogContent, DialogTitle, DialogActions, IconButton, DialogContentText, Tooltip } from '@material-ui/core';
+import { Button, Dialog, DialogContent, DialogTitle, DialogActions, IconButton, DialogContentText, Tooltip } from '@mui/material';
 import { useSelector, useDispatch } from 'react-redux';
-import DeleteOutlineIcon from '@material-ui/icons/DeleteOutline';
-import CloseIcon from '@material-ui/icons/Close';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import CloseIcon from '@mui/icons-material/Close';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Underline from '@tiptap/extension-underline';
