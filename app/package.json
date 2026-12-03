@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "test": "jest --runInBand",
-    "build:e2e": "cd frontend && REACT_APP_GOOGLE_CLIENT_ID=e2e-client NODE_OPTIONS=--openssl-legacy-provider npm run build",
+    "build:e2e": "cd frontend && REACT_APP_GOOGLE_CLIENT_ID=e2e-client npm run build",
     "e2e": "playwright test"
   },
   "engines": {

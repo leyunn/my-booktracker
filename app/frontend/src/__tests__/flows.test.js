@@ -11,8 +11,7 @@ const mockGoogleResponse = {
   profileObj: { name: 'Ann', email: 'ann@example.com', imageUrl: 'pic.png' },
   tokenObj: { access_token: 'tok' },
 };
-// Plain functions: CRA's resetMocks would clear jest.fn implementations in the factory.
-jest.mock('../hooks/useGoogleAuth', () => ({
+vi.mock('../hooks/useGoogleAuth', () => ({
   __esModule: true,
   GOOGLE_CLIENT_ID: 'test-client',
   default: ({ onSuccess }) => () => onSuccess(mockGoogleResponse),

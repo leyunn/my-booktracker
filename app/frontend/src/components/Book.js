@@ -1,4 +1,5 @@
 
+import DOMPurify from 'dompurify';
 import AddIcon from '@material-ui/icons/Add';
 import {Dialog, Button, DialogContent, Link, DialogActions, CircularProgress} from '@material-ui/core';
 import { useEffect, useState } from 'react';
@@ -87,7 +88,7 @@ const Book = ()=>{
               <span style={{marginLeft:"10px"}}>({book.volumeInfo.publishedDate})</span>
             </p>
             </div>
-            {dloading? <div style={{margin:'auto', marginTop:"180px"}}><CircularProgress/></div>: <div dangerouslySetInnerHTML={{__html: description}} style={{ width:"480px", height:"425px", overflowY:'scroll', textAlign:"left" ,fontSize:"14px"}} />}
+            {dloading? <div style={{margin:'auto', marginTop:"180px"}}><CircularProgress/></div>: <div dangerouslySetInnerHTML={{__html: DOMPurify.sanitize(description)}} style={{ width:"480px", height:"425px", overflowY:'scroll', textAlign:"left" ,fontSize:"14px"}} />}
             {dloading? <></>:<Link target="_blank" style={{fontSize:"14px", color:"rgb(24, 98, 163)"}} href={book.volumeInfo.previewLink}>see Preview at Google books</Link>}
             {/* <Link target="_blank" style={{fontSize:"14px"}} href={book.selfLink}>Data</Link> */}
           </div>

@@ -9,10 +9,6 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # CRA 4's webpack needs the legacy OpenSSL provider on Node 17+.
-  NODE_OPTIONS: --openssl-legacy-provider
-
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -43,9 +39,10 @@ jobs:
           cache: npm
           cache-dependency-path: app/frontend/package-lock.json
       - run: npm ci
-      - run: npm test -- --watchAll=false
-        env:
-          CI: true
+      # draft-js and its editor packages are archived with unfixed "high" advisories; raise to high once the editor is replaced.
+      - run: npm audit --omit=dev --audit-level=critical
+      - run: npm test
+      - run: npm run build
 
   e2e:
     runs-on: ubuntu-latest
@@ -65,8 +62,6 @@ jobs:
       - run: npm ci --prefix frontend
       - run: npx playwright install --with-deps chromium
       - run: npm run build:e2e
-        env:
-          CI: false
       - run: npm run e2e
         env:
           CI: true
