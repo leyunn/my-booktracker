@@ -1,51 +1,49 @@
+import reduceBook from './reduceBook';
 
+const HIDDEN_SHELVES = (id) => id === 1 || (id > 4 && id < 10);
 
-const bookShelvesReducer = (state=[], action) => {
-    const reduceSize = (book) =>{
-        return (book.volumeInfo)? {id: book.id, volumeInfo: {
-            title: book.volumeInfo.title,
-            authors: book.volumeInfo.authors,
-            publishedDate : book.volumeInfo.publishedDate,
-            description: book.volumeInfo.description,
-            pageCount: book.volumeInfo.pageCount,
-            previewLink: book.volumeInfo.previewLink,
-            imageLinks: book.volumeInfo.imageLinks,
-        }  }:{id: book.id, volumeInfo:{}}
+export const visibleShelves = (shelves) => shelves.filter((n) => !HIDDEN_SHELVES(n.id)).sort((x, y) => x.id - y.id);
+
+const updateShelf = (state, pos, fn) => (state[pos] ? state.map((shelf, i) => (i === pos ? fn(shelf) : shelf)) : state);
+
+const bookShelvesReducer = (state = [], action) => {
+  const { payload } = action;
+  switch (action.type) {
+    case 'LOAD_BOOKSHELVES':
+      return visibleShelves(payload.bookshelves);
+    case 'LOAD_BOOKS':
+      return updateShelf(state, payload.pos, (shelf) => ({
+        ...shelf, books: { load: true, data: payload.books.map(reduceBook) },
+      }));
+    case 'ADD_BOOK': {
+      const shelf = state[payload.pos];
+      if (!shelf) return state;
+      const data = shelf.books && shelf.books.data;
+      if (data && data.some((b) => b.id === payload.book.id)) return state;
+      return updateShelf(state, payload.pos, () => ({
+        ...shelf,
+        books: data ? { ...shelf.books, data: [reduceBook(payload.book), ...data] } : shelf.books,
+        volumeCount: (shelf.volumeCount || 0) + 1,
+      }));
     }
-
-    let newstate = [...state];
-    let index = -1;
-    switch(action.type){
-        case "LOAD_BOOKSHELVES":
-            newstate = action.payload.bookshelves.filter(n=> !((n.id>4 && n.id<10) || n.id==1)  ).sort((a, b)=>a.id-b.id)
-            return newstate;
-        case "LOAD_BOOKS":
-            let reduced_books = action.payload.books.map(n=>reduceSize(n))
-            newstate[action.payload.pos].books = {load:true, data: reduced_books}
-            return newstate;
-        case "ADD_BOOK":
-            if(newstate[action.payload.pos].books && newstate[action.payload.pos].books.data){
-                index = state[action.payload.pos].books.data.findIndex(n=>n.id==action.payload.book.id)
-                if(index!=-1) return state;
-                newstate[action.payload.pos].books.data.unshift(reduceSize(action.payload.book))
-            }
-            newstate[action.payload.pos].volumeCount = state[action.payload.pos].volumeCount+1;
-            return newstate;
-        case "DELETE_BOOK":
-            if(newstate[action.payload.pos].books && newstate[action.payload.pos].books.data) {
-                index = newstate[action.payload.pos].books.data.findIndex(n=>n.id==action.payload.id)
-                if(index==-1) return state;
-                newstate[action.payload.pos].books.data = newstate[action.payload.pos].books.data.slice(0, index).concat(newstate[action.payload.pos].books.data.slice(index+1, newstate[action.payload.pos].books.data.length))
-            }
-            newstate[action.payload.pos].volumeCount = state[action.payload.pos].volumeCount-1;
-            return newstate;
-        case "CLEARSHELF":
-            newstate[action.payload.pos].books = {load: true, data:[]}
-            newstate[action.payload.pos].volumeCount = 0;
-            return newstate;
-        default:
-            return state;
+    case 'DELETE_BOOK': {
+      const shelf = state[payload.pos];
+      if (!shelf) return state;
+      const data = shelf.books && shelf.books.data;
+      if (data && !data.some((b) => b.id === payload.id)) return state;
+      return updateShelf(state, payload.pos, () => ({
+        ...shelf,
+        books: data ? { ...shelf.books, data: data.filter((b) => b.id !== payload.id) } : shelf.books,
+        volumeCount: Math.max(0, (shelf.volumeCount || 0) - 1),
+      }));
     }
-}
+    case 'CLEARSHELF':
+      return updateShelf(state, payload.pos, (shelf) => ({ ...shelf, books: { load: true, data: [] }, volumeCount: 0 }));
+    case 'LOGOUT':
+      return [];
+    default:
+      return state;
+  }
+};
 
 export default bookShelvesReducer;

@@ -1,14 +1,13 @@
-const userDataReducer = (state={}, action) => {
-    let newstate = state;
-    switch(action.type){
+const userDataReducer = (state = {}, action) => {
+    switch (action.type) {
         case "LOGIN":
             return action.payload.userdata;
-        case "REFRESH_TOKEN":
-            newstate.token = action.payload.token;
-            return newstate;
+        case "REFRESH":
+            return { ...state, token: action.payload.token };
         case "RENAME":
-            newstate.name = action.payload.name;
-            return newstate
+            return { ...state, name: action.payload.name };
+        case "LOGOUT":
+            return {};
         default:
             return state;
     }

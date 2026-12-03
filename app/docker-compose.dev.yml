@@ -1,7 +1,9 @@
-version: "3.8"
-
 services:
   app:
-    image: booktracker_react
+    build:
+      context: .
+      args:
+        REACT_APP_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    env_file: .env
     ports:
-      - 3000:3000
+      - 8080:8080

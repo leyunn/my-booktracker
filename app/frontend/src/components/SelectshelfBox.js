@@ -48,7 +48,7 @@ export default function SelectShelfBox() {
       if(shelf==3) dispatch(addDefaultBook({id:0, book: currentbook }))
       else if(shelf==2) dispatch(addDefaultBook({id:1, book: currentbook }))
       let pos = await bookshelves.findIndex(n=>n.id==shelf)
-      if(bookshelves[pos].books && bookshelves[pos].books.load) dispatch(addbook({book: currentbook, pos}))
+      dispatch(addbook({book: currentbook, pos}))
       //remove
       if(currentshelf.id==3) dispatch(deleteDefaultBook({pos:0, id: currentbook.id }))
       else if(currentshelf.id==2) dispatch(deleteDefaultBook({pos:1, id: currentbook.id }))

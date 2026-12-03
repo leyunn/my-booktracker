@@ -1,7 +1,9 @@
 import ColorTheme from '../ColorTheme';
 import { ThemeProvider } from '@material-ui/styles';
 import {DialogTitle, Dialog, Button, CircularProgress, LinearProgress, DialogContent, FormControlLabel, Checkbox} from '@material-ui/core';
-import GoogleLogin from 'react-google-login';
+import useGoogleAuth from '../hooks/useGoogleAuth';
+import { setAuthToken } from '../lib/apiClient';
+import { visibleShelves } from '../reducers/bookShelves';
 import { useState} from 'react';
 import {Result, message} from 'antd';
 import Alert from '@material-ui/lab/Alert';
@@ -28,6 +30,8 @@ const LogInForm = ()=>{
 
     const [result, setresult] = useState({state:"waiting", data:{}});
     const loginsuscess = async (res)=>{
+      // Set before the first /db call: the store-driven token sync only runs after LOGIN is dispatched.
+      setAuthToken(res.tokenObj.access_token);
       if(logIn){
         dispatch(refresh(res.tokenObj.access_token))
       }else{
@@ -36,7 +40,7 @@ const LogInForm = ()=>{
         }else{
           localStorage.removeItem("user")
         }
-        const {data, status} = await loginDB(res.profileObj.email);
+        const {data, status} = await loginDB();
         if(status===200) {
           data.logo = res.profileObj.imageUrl; 
           data.token = res.tokenObj.access_token;
@@ -45,7 +49,7 @@ const LogInForm = ()=>{
             const homebookNotes = await getbookDB({mail: data.mail, id: data.homebook});
             let homebookInfo = await getDetail(data.homebook);
             if(homebookInfo.status<300){
-              if(homebookNotes===200){
+              if(homebookNotes.status===200){
                 homebookInfo.data.myInfo = homebookNotes.data;
               }
               dispatch(sethomebook(homebookInfo.data))
@@ -62,7 +66,7 @@ const LogInForm = ()=>{
             if(shelf8.status===200 && shelf8.data!=="") dispatch(loadDefaultshelves({id: 2, books: shelf8.data}));
             let bookshelves = data2.map(n=>({id: n.id, title: n.title, volumeCount: n.volumeCount}))
             dispatch(loadBookshelves(bookshelves))
-            dispatch(setcurrentshelf({shelf: bookshelves[5], pos: 0}))
+            dispatch(setcurrentshelf({shelf: visibleShelves(bookshelves)[0], pos: 0}))
             dispatch(login(data))
             setTimeout(() => {
               handleClose()
@@ -73,7 +77,8 @@ const LogInForm = ()=>{
         }else{
           setresult({state:"fail", data:{error: ' google book error'}})
         }
-      }else setresult({state:"fail", data:{error:"server is not responding."}})
+      }else if(status===404) setresult({state:"fail", data:{error:"You haven't signed up yet."}})
+      else setresult({state:"fail", data:{error:"server is not responding."}})
 
       }
     }
@@ -82,6 +87,7 @@ const LogInForm = ()=>{
 
 
     const loginfail = (res)=>{ setresult({state:"waiting", data:{error:res.error}})}
+    const googleLogin = useGoogleAuth({onSuccess: loginsuscess, onFailure: loginfail, scope: "https://www.googleapis.com/auth/books"});
     return(
         <ThemeProvider theme={ColorTheme}>
         <div>
@@ -93,19 +99,10 @@ const LogInForm = ()=>{
                {(logInModal===3)? <></>: <div style={{height:"30px"}} ></div>}
               
               <div style={{marginBottom:"50px"}} >
-              <GoogleLogin
-                className="googlelogin"
-                // clientId="718102756088-h4uacaq2f52dma502uobr6jal9vlekqn.apps.googleusercontent.com"
-                clientId="718102756088-ll70ob41ab243vlqqd9f86drvp9ms6rt.apps.googleusercontent.com"
-                buttonText="Login with your Google Account"
-                // onClick={()=>{setresult({state:"loading", data:{}})}}
-                onSuccess={loginsuscess}
-                onFailure={loginfail}
-                onRequest={()=>{setresult({state:"loading", data:{}})}}
-                cookiePolicy={'single_host_origin'}
-                scope={"https://www.googleapis.com/auth/books"}
-                isSignedIn={rememberme}
-              />
+              <Button className="googlelogin" variant="contained" color="primary" onClick={()=>{
+                setresult({state:"loading", data:{}});
+                googleLogin();
+              }}>Login with your Google Account</Button>
               {(logInModal===3)? <></>: <FormControlLabel
                   control={<Checkbox checked={rememberme} onChange={handlecheckbox} style={{color:"rgb(24, 98, 163)"}} />}
                   label="remember me"

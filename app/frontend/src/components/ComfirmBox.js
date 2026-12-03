@@ -8,7 +8,7 @@ import {message} from 'antd';
 import { useHistory } from "react-router-dom";
 import useApi from '../hooks/useApi';
 import useDB from '../hooks/useDB';
-import { GoogleLogout } from 'react-google-login';
+import { googleLogout } from '@react-oauth/google';
 
 export default function ConfirmBox() {
   const dispatch = useDispatch();
@@ -45,7 +45,7 @@ export default function ConfirmBox() {
 
   const deleteReview = async ()=>{
     const {status} = await deletereviewDB({id: currentbook.id, mail: userData.mail})
-    if(status===200){
+    if(status<300){
       dispatch(savereview({id: currentbook.id, review: null}))
       dispatch(cclose("review deleted"))
       dispatch(reclose())
@@ -110,18 +110,10 @@ export default function ConfirmBox() {
             }
               dispatch(cclose())
           }} style={{color:"rgb(156, 50, 50)"}} autoFocus>Yes</Button>:
-          <GoogleLogout
-            // clientId="718102756088-h4uacaq2f52dma502uobr6jal9vlekqn.apps.googleusercontent.com"
-            clientId="718102756088-ll70ob41ab243vlqqd9f86drvp9ms6rt.apps.googleusercontent.com"
-            render={renderProps => (
-              <Button style={{color:"rgb(156, 50, 50)"}} disabled={renderProps.disabled} onClick={renderProps.onClick} >Log out</Button>
-            )}
-            onLogoutSuccess={handlelogout}
-            onFailure={()=>{
-              message.error({content: "log in failed." ,style:{marginTop:"90vh"}})
-              dispatch(cclose())
-            }}
-          />
+          <Button style={{color:"rgb(156, 50, 50)"}} onClick={()=>{
+            googleLogout();
+            handlelogout();
+          }} >Log out</Button>
           }
         </DialogActions>
       </Dialog>

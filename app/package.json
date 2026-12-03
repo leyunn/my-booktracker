@@ -5,20 +5,37 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "heroku-postbuild": "cd frontend && npm install && npm run build"
+    "test": "jest --runInBand",
+    "build:e2e": "cd frontend && REACT_APP_GOOGLE_CLIENT_ID=e2e-client NODE_OPTIONS=--openssl-legacy-provider npm run build",
+    "e2e": "playwright test"
   },
   "engines": {
-    "node": "15.11.0"
+    "node": ">=18"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "axios": "^0.21.1",
-    "cors": "^2.8.5",
+    "axios": "^1.22.0",
+    "cors": "^2.8.6",
     "dotenv-defaults": "^2.0.2",
-    "express": "^4.17.1",
-    "mongoose": "^5.13.2",
-    "uuid": "^8.3.2"
+    "express": "^4.22.3",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "mongoose": "^8.24.12"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1",
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.4",
+    "nock": "^14.0.0",
+    "supertest": "^7.1.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/test"
+    ],
+    "transform": {}
   }
 }
