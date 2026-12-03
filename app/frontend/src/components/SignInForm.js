@@ -4,7 +4,7 @@ import {DialogTitle, Dialog, Button,  DialogContent, CircularProgress, TextField
 import Alert from '@material-ui/lab/Alert';
 import {Result} from 'antd';
 import { useState } from 'react';
-import GoogleLogin from 'react-google-login';
+import useGoogleAuth from '../hooks/useGoogleAuth';
 import useDB from '../hooks/useDB';
 import {useSelector, useDispatch} from 'react-redux';
 import {lopen, sclose} from '../actions';
@@ -25,9 +25,10 @@ const SignInForm = ()=>{
   const [result, setresult] = useState({state:"waiting", data:{}});
   const suscess = async (res)=>{
     setname(res.profileObj.name);
-    setresult({state:"name", data:{mail: res.profileObj.email}})
+    setresult({state:"name", data:{mail: res.profileObj.email, token: res.tokenObj.access_token}})
   }
   const fail = (res)=>{setresult({state:"waiting", data:{error:res.error}})}
+  const googleSignup = useGoogleAuth({onSuccess: suscess, onFailure: fail});
 
     return(
         <ThemeProvider theme={ColorTheme}>
@@ -67,21 +68,10 @@ const SignInForm = ()=>{
             <div style={{height:"150px", width:"260px"}} >
               <div style={{height:"30px"}} ></div>
               <div style={{marginBottom:"50px"}} >
-              <GoogleLogin 
-                className="googlelogin"
-                clientId="718102756088-h4uacaq2f52dma502uobr6jal9vlekqn.apps.googleusercontent.com"
-                buttonText="  Sign up with a google account  "
-                theme="dark"
-                // render= {renderprop=>
-                //   <Button onClick={()=>{
-                //   }} style={{marginTop:"40px", marginBottom:"30px",color:"#FFFFFF", backgroundColor:"rgb(44, 156, 231)"}}>Sign up</Button>
-                // }
-                // onClick={()=>{setresult({state:"loading", data:{}})}}
-                onSuccess={suscess}
-                onFailure={fail}
-                onRequest={()=>{setresult({state:"loading", data:{}})}}
-                cookiePolicy={'single_host_origin'}
-              />
+              <Button className="googlelogin" variant="contained" color="primary" onClick={()=>{
+                setresult({state:"loading", data:{}});
+                googleSignup();
+              }}>Sign up with a Google account</Button>
               {result.data.error? <div style={{margin:"10px", height:"15px"}}><Alert severity="error">{result.data.error}</Alert></div>:<></>}
               </div>
             </div>:
@@ -110,7 +100,7 @@ const SignInForm = ()=>{
                 />
                 <Button disabled={name===''} onClick={ async ()=>{
                     setload(true);
-                    const {status, data} = await signupDB({mail: result.data.mail, name:name})
+                    const {status, data} = await signupDB({name, token: result.data.token})
                     if(status==200){setTimeout(() => {handleClose();}, 4000);
                     setload(false);
                     setresult({state:"sucess", data:{}})

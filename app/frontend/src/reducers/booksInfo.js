@@ -1,118 +1,48 @@
-const booksInfoReducer = (state=[], action) => {
-    let newstate = state.map(a=>({...a}));
-    let id = -1;
-    const comp = (a,b)=>{
-        let year_a = parseInt(a.time.slice(0,4))
-        let year_b = parseInt(b.time.slice(0,4))
-        if(year_a !== year_b){
-            return year_a-year_b
-        }else {
-            let month_a = parseInt(a.time.slice(5,7))
-            let month_b = parseInt(b.time.slice(5,7))
-            if(month_a!== month_b){
-                return month_a-month_b
-            }else{
-                return parseInt(a.time.slice(8,10))-parseInt(b.time.slice(8,10))
-            }
-        }
-    }
+const byDate = (x, y) => (x.time < y.time ? -1 : x.time > y.time ? 1 : 0);
 
-    switch(action.type){
-        case "SAVE_IMAGE":
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id==-1){
-                newstate.push(action.payload)
-            }else{
-                newstate[id].image = action.payload.image;
-            }
-            return newstate;
-        case "SAVE_DESCRIPTION":
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id==-1){
-                newstate.push(action.payload)
-            }else{
-                newstate[id].description = action.payload.description;
-            }
-            return newstate;
-        case "SAVE_DB_INFO":
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id==-1){
-                newstate.push(action.payload)
-            }else{
-                newstate[id].db = action.payload.db;
-            }
-            return newstate;
-        case "SAVE_RATING":
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                newstate[id].db.rating = action.payload.rating;
-            }
-            return newstate;
-        case "SAVE_PAGENOW":
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                newstate[id].db.pagenow = action.payload.pagenow;
-            }
-            return newstate;
-        case "SAVE_REVIEW":
-           id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                newstate[id].db.review = action.payload.review;
-            }
-            return newstate;
-        case "SAVE_NOTES":
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                newstate[id].db.notes = action.payload.notes;
-            }
-            return newstate;
-        case "UPDATE_NOTE": //{id, notepos, content, time}
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                newstate[id].db.notes[action.payload.notepos].content = action.payload.content;
-                if(state[id].db.notes[action.payload.notepos].time === action.payload.time){
-                    newstate[id].db.notes = state[id].db.notes.sort(comp)
-                }else{
-                    newstate[id].db.notes[action.payload.notepos].time = action.payload.time;
-                }
-            }
-            return newstate;
-        case "DELETE_NOTE": //{id, notepos}
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                // newstate[id].db.notes = state[id].db.notes.map(n=>({...n}))
-                newstate[id].db.notes = state[id].db.notes.filter((n,i)=>i!==action.payload.notepos)
-            }
-            return newstate;
-        case 'VALIDATE_NOTE': //{id, date, content}
-            id = state.findIndex(n=>n.id===action.payload.id)
-            if(id!==-1 && newstate[id].db){
-                let notepos = newstate[id].db.notes.findIndex(n=> n.time=== action.payload.date )
-                if(notepos==-1){
-                    if(action.payload.content!==""){ //create note
-                        newstate[id].db.notes.push({time: action.payload.date, content: action.payload.content})
-                        newstate[id].db.notes = state[id].db.notes.sort(comp)
-                    }
-                }else{
-                    if(action.payload.content!==""){
-                        newstate[id].db.notes[notepos].content = action.payload.content;
-                    }else{ //delete empty
-                        newstate[id].db.notes = state[id].db.notes.slice(0, notepos).concat(state[id].db.notes.slice(notepos+1, state[id].db.notes.length))
-                    }
-                    
-                }
-            }
-            return newstate;
-        case "CLEARDATA":
-            newstate = state.map(n=>{
-                let a = {...n}
-                a.db = {rating: 0, review: "", notes:[], pagenow:0}
-                return a
-            })
-            return newstate;
-        default:
-            return state;
-    }
-}
+const upsert = (state, id, fields) => (state.some((b) => b.id === id)
+  ? state.map((b) => (b.id === id ? { ...b, ...fields } : b))
+  : [...state, { id, ...fields }]);
+
+const updateDb = (state, id, fn) => state.map((b) => (b.id === id && b.db ? { ...b, db: fn(b.db) } : b));
+
+const updateNotes = (state, id, fn) => updateDb(state, id, (db) => ({ ...db, notes: fn(db.notes || []) }));
+
+const booksInfoReducer = (state = [], action) => {
+  const { payload } = action;
+  switch (action.type) {
+    case 'SAVE_IMAGE':
+      return upsert(state, payload.id, { image: payload.image });
+    case 'SAVE_DESCRIPTION':
+      return upsert(state, payload.id, { description: payload.description });
+    case 'SAVE_DB_INFO':
+      return upsert(state, payload.id, { db: payload.db });
+    case 'SAVE_RATING':
+      return updateDb(state, payload.id, (db) => ({ ...db, rating: payload.rating }));
+    case 'SAVE_PAGENOW':
+      return updateDb(state, payload.id, (db) => ({ ...db, pagenow: payload.pagenow }));
+    case 'SAVE_REVIEW':
+      return updateDb(state, payload.id, (db) => ({ ...db, review: payload.review }));
+    case 'UPDATE_NOTE':
+      return updateNotes(state, payload.id, (notes) => notes
+        .map((n, i) => (i === payload.notepos ? { time: payload.time, content: payload.content } : n))
+        .sort(byDate));
+    case 'DELETE_NOTE':
+      return updateNotes(state, payload.id, (notes) => notes.filter((n, i) => i !== payload.notepos));
+    case 'VALIDATE_NOTE':
+      return updateNotes(state, payload.id, (notes) => {
+        const exists = notes.some((n) => n.time === payload.date);
+        if (!payload.content) return notes.filter((n) => n.time !== payload.date);
+        if (exists) return notes.map((n) => (n.time === payload.date ? { ...n, content: payload.content } : n));
+        return [...notes, { time: payload.date, content: payload.content }].sort(byDate);
+      });
+    case 'CLEARDATA':
+      return state.map((b) => ({ ...b, db: { rating: 0, review: '', notes: [], pagenow: 0 } }));
+    case 'LOGOUT':
+      return [];
+    default:
+      return state;
+  }
+};
 
 export default booksInfoReducer;

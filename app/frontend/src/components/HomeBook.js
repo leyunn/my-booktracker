@@ -2,7 +2,7 @@ import {TextField, Box, List, ListItem, Divider, Grid, Slider, Input, CircularPr
 import CheckIcon from '@material-ui/icons/Check';
 import Bookshelf from './Bookshelf';
 import { useState, useEffect } from 'react';
-import {useSelector, useDispatch} from 'react-redux';
+import {useSelector, useDispatch, useStore} from 'react-redux';
 import useDB from '../hooks/useDB';
 import {savedbinfo, savepagenow, rnopen, validatenote} from '../actions';
 import {format} from 'date-fns'
@@ -17,6 +17,7 @@ const HomeBook = ()=>{
     const userData = useSelector(state => state.userData)
     const [value, setValue] = useState(0);
     const [maxvalue, setMaxvalue] = useState(100);
+    const store = useStore();
     const {updatepageDB, getbookDB, updatenotesDB} = useDB();
     const [todaynote, settodaynote] = useState("")
     const [todayString, settodayString] = useState("")
@@ -137,8 +138,8 @@ const HomeBook = ()=>{
     useEffect(() => {
         const updateNote = async ()=>{
             dispatch(validatenote({id: book.id, date:todayString, content: todaynote}))
-            //save to db
-            let bookdata = await savedbooks.find(n=>n.id===book.id);
+            // Read the store directly: `savedbooks` is from the render before this dispatch.
+            let bookdata = store.getState().booksInfo.find(n=>n.id===book.id);
             if(bookdata?.db.notes){
                 await updatenotesDB({id: book.id, mail: userData.mail, notes: bookdata.db.notes })
             }

@@ -15,28 +15,30 @@ const BookshelfPage = ()=>{
     const {getOneBookshelf} = useApi();
     const currentshelf = useSelector(state => state.currentshelf)
     const bookshelves = useSelector(state => state.bookshelves)
+    // currentshelf only records which shelf is selected; its books live in the bookshelves slice.
+    const shelf = bookshelves[currentshelf.pos] || currentshelf
     const homebook = useSelector(state=>state.homeBook)
     const [stat, setstat] = useState('loading')
     const userdata = useSelector(state => state.userData)
 
     const showBookInfo = e => {
-        dispatch(setcurrentbook(currentshelf.books.data[e.target.id]))
+        dispatch(setcurrentbook(shelf.books.data[e.target.id]))
         dispatch(bopen())
     };
     
     const readnow = e => {
         if(homebook.id!==null){
-            dispatch(setcurrentbook(currentshelf.books.data[e.target.id]))
+            dispatch(setcurrentbook(shelf.books.data[e.target.id]))
             dispatch(rnopen(true))
         }else{
-            dispatch(sethomebook(currentshelf.books.data[e.target.id]))
+            dispatch(sethomebook(shelf.books.data[e.target.id]))
             message.success({content: `You have started reading. Check out your home page`, style:{marginTop:"90vh"}})
         }
         
     };
 
     const showNotes = e => {
-        dispatch(setcurrentbook(currentshelf.books.data[e.target.id]))
+        dispatch(setcurrentbook(shelf.books.data[e.target.id]))
         dispatch(nbopen())
     };
 
@@ -52,7 +54,7 @@ const BookshelfPage = ()=>{
         }
         if(currentshelf.pos===-1){
             dispatch(setcurrentshelf({shelf:bookshelves[0], pos:0}))
-        }else if(!bookshelves[currentshelf.pos].books && userdata.token){
+        }else if(!shelf.books && userdata.token){
             setstat('loading')
             fetchData()
         }else{
@@ -63,11 +65,11 @@ const BookshelfPage = ()=>{
 
     return(
         <div>
-            <p style={{textAlign:"left",fontSize:'26px', color:"#37474F"}} >{currentshelf.title}</p>
+            <p style={{textAlign:"left",fontSize:'26px', color:"#37474F"}} >{shelf.title}</p>
             <div ref={gridRef} style={{ height:"630px", overflowY:"scroll"}}>
                 <ImageList cols={(gridRef.current)? gridRef.current.offsetWidth/138.3: 8} rowHeight={250} gap={12.6} >
-                    {(stat==='loading' || !bookshelves[currentshelf.pos].books)? 
-                    [...Array(currentshelf.volumeCount)].map((n,i)=>(
+                    {(stat==='loading' || !shelf.books)? 
+                    [...Array(shelf.volumeCount)].map((n,i)=>(
                         <ImageListItem key={i} >
                             <Skeleton variant="rect" height={198} width={128} ></Skeleton>
                         </ImageListItem>
@@ -75,7 +77,7 @@ const BookshelfPage = ()=>{
                         <ImageListItem>
                             server error
                         </ImageListItem>:
-                    currentshelf.books.data.map((n,i)=>(
+                    shelf.books.data.map((n,i)=>(
                         <ImageListItem key={i} >
                             <ImageListItemBar style={{backgroundColor:"transparent", zIndex:1}} position="top" actionIcon={
                                 <>

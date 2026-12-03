@@ -4,6 +4,7 @@ import CheckIcon from '@material-ui/icons/Check';
 import {copen, rename, sbclose, setremember, ssopen} from '../actions';
 
 import useDB from '../hooks/useDB';
+import {message} from 'antd';
 import { useState, useEffect } from 'react';
 export default function SettingBox() {
   const dispatch = useDispatch();
@@ -21,9 +22,11 @@ export default function SettingBox() {
   const handleChangeName = () =>{
     const changename = async () =>{
       const {status} = await renameDB({mail: userData.mail, name})
-      dispatch(rename(name))
       if(status<300){
+        dispatch(rename(name))
         setnamesavedEffect(true)
+      }else{
+        message.error({content: "Failed to change name, try again.", style:{marginTop:"90vh"}})
       }
     }
     changename() 

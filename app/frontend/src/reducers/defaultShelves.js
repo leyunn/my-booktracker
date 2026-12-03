@@ -1,43 +1,28 @@
+import reduceBook from './reduceBook';
 
+const EMPTY = [[], [], []];
 
-const defaultShelvesReducer = (state=[[],[],[]], action) => {
-    const reduceSize = (book) =>{
-        return (book.volumeInfo)? {id: book.id, volumeInfo: {
-            title: book.volumeInfo.title,
-            authors: book.volumeInfo.authors,
-            publishedDate : book.volumeInfo.publishedDate,
-            description: book.volumeInfo.description,
-            pageCount: book.volumeInfo.pageCount,
-            previewLink: book.volumeInfo.previewLink,
-            imageLinks: book.volumeInfo.imageLinks,
-        }  }:{id: book.id, volumeInfo:{}}
-    }
-
-    let newstate = [[...state[0]],[...state[1]],[...state[2]]];
-    let index = -1;
-    switch(action.type){
-        case "LOAD_DEFAULTSHELVES":
-            let reduced_books = action.payload.books.map(n=>reduceSize(n))
-            newstate[action.payload.id] = reduced_books;
-            return newstate;
-        case "ADD_BOOK_DEFAULT":
-            index = newstate[action.payload.id].findIndex(n=>n.id==action.payload.book.id)
-            if(index==-1) newstate[action.payload.id].unshift(reduceSize(action.payload.book))
-            return newstate;
-        case "DELETE_BOOK_DEFAULT":
-            index = newstate[action.payload.pos].findIndex(n=>n.id==action.payload.id)
-            if(index!=-1) newstate[action.payload.pos] = newstate[action.payload.pos].slice(0, index).concat(newstate[action.payload.pos].slice(index+1, newstate[action.payload.pos].length))
-            return newstate;
-        case "CLEARSHELF":
-            if(action.payload.pos==1){ //to read
-                newstate[1] =[]
-            }if(action.payload.pos==2){ //reading now
-                newstate[0] = []
-            }
-            return newstate;
-        default:
-            return state;
-    }
-}
+const defaultShelvesReducer = (state = EMPTY, action) => {
+  const { payload } = action;
+  const replace = (pos, books) => state.map((shelf, i) => (i === pos ? books : shelf));
+  switch (action.type) {
+    case 'LOAD_DEFAULTSHELVES':
+      return replace(payload.id, payload.books.map(reduceBook));
+    case 'ADD_BOOK_DEFAULT':
+      if (state[payload.id].some((b) => b.id === payload.book.id)) return state;
+      return replace(payload.id, [reduceBook(payload.book), ...state[payload.id]]);
+    case 'DELETE_BOOK_DEFAULT':
+      return replace(payload.pos, state[payload.pos].filter((b) => b.id !== payload.id));
+    case 'CLEARSHELF':
+      // Bookshelf positions 1 ("To read") and 2 ("Reading now") map to default shelves 1 and 0.
+      if (payload.pos === 1) return replace(1, []);
+      if (payload.pos === 2) return replace(0, []);
+      return state;
+    case 'LOGOUT':
+      return EMPTY;
+    default:
+      return state;
+  }
+};
 
 export default defaultShelvesReducer;

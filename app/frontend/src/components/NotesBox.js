@@ -70,6 +70,8 @@ const NotesBox = ()=>{
       const fetchBook = async ()=>{
         const {data, status} = await getbookDB({mail: userData.mail, id: book.id});
         if(status!==200){
+          // 204 means nothing saved yet; store an empty record so new notes have somewhere to go.
+          if(status===204) dispatch(savedbinfo({id: book.id, db: {rating: 0, review: "", notes: [], pagenow: 0}}))
           setrating(0)
           setreview("")
           setnotes([])
